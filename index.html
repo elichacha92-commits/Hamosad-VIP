@@ -1155,11 +1155,12 @@ function renderMgrList(){
     var stObj = STATUS[st] || STATUS.new;
     var compText = c.compDetails || c.compType;
     var waPhone = "972" + normPhone(c.customerPhone).replace(/^0/,"");
-    var waMsg = encodeURIComponent(
+        var waMsg = encodeURIComponent(
       "היי " + c.customerName + ", כאן צוות המוסד 🍔\n" +
       "תודה שפנית אלינו, חשוב לנו שתצא מרוצה.\n" +
       (compText ? "עדכנו עבורך פיצוי בהזמנה הבאה: *" + compText + "*.\n" : "") +
-      "נשמח לראותך אצלנו באבן גבירול 67!"
+      "המימוש תקף בהצגת הודעה זו בלבד בדלפק באבן גבירול 67, תל אביב.\n" +
+      "נשמח לראותך!"
     );
 
     return '<div class="item-row">' +
