@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231c1a17'/><path d='M12 28 C12 16, 52 16, 52 28 Z' fill='none' stroke='%23e8590c' stroke-width='4'/><rect x='10' y='33' width='44' height='5' rx='2.5' fill='%23e0a526'/><path d='M12 43 H52 V46 C52 49, 49 51, 46 51 H18 C15 51, 12 49, 12 46 Z' fill='none' stroke='%23e8590c' stroke-width='4'/></svg>" type="image/svg+xml">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1a17">
+<title>HAMOSAD | מערכת ניהול לקוחות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f1e6;--card:#ffffff;--line:#e7dccb;--ink:#1c1a17;--muted:#6b6358;
+  --mustard:#e0a526;--orange:#e8590c;--orange-d:#c44a08;--ok:#2f7a3e;--ok-bg:#e5f3e7;
+  --warn-bg:#fdf1d6;--new-bg:#fde4d3;--gray-bg:#efe9df;--radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Heebo',system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+header{background:var(--ink);color:#fff;padding:14px 16px 0;position:sticky;top:0;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.hdr-top{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-title{font-weight:900;font-size:1.2rem;letter-spacing:.8px;line-height:1.1;color:#fff}
+.brand-sub{font-size:.82rem;color:var(--mustard);font-weight:700;margin-top:2px}
+.sync-pill{font-size:.75rem;background:rgba(255,255,255,.1);padding:4px 10px;border-radius:20px;color:#e7dccb;display:flex;align-items:center;gap:6px}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#4ade80}
+.sync-dot.err{background:#f87171}
+.sync-dot.busy{background:var(--mustard)}
+nav{display:flex;gap:4px;max-width:960px;margin:12px auto 0;overflow-x:auto}
+nav button{flex:1;min-width:max-content;background:transparent;border:0;color:#d8d0c3;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:700;font-size:.92rem;transition:all .15s}
+nav button[aria-selected="true"]{background:var(--bg);color:var(--ink)}
+main{max-width:960px;margin:0 auto;padding:16px 14px 80px}
+.panel[hidden]{display:none}
+h2{font-size:1.15rem;margin:4px 0 12px;font-weight:800}
+h3{font-size:1.02rem;margin:0 0 8px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(28,26,23,.04)}
+label{display:block;font-weight:700;font-size:.88rem;margin:10px 0 4px}
+input,select,textarea{width:100%;border:1.5px solid var(--line);background:#fffdf9;border-radius:10px;padding:11px 12px;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,89,12,.15)}
+textarea{min-height:92px;resize:vertical}
+.grid2{display:grid;gap:0 12px;grid-template-columns:1fr}
+@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:11px;padding:11px 16px;font-weight:800;font-size:.95rem;transition:all .15s}
+.btn-primary{background:var(--orange);color:#fff;width:100%;margin-top:14px;padding:13px}
+.btn-primary:hover{background:var(--orange-d)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-wa{background:#25D366;color:#fff;text-decoration:none}
+.btn-ghost{background:var(--gray-bg);color:var(--ink)}
+.btn-danger{background:#fee2e2;color:#b42318}
+.btn-sm{padding:7px 11px;font-size:.82rem;border-radius:9px}
+.err{color:#b42318;font-weight:700;font-size:.88rem;min-height:1.3em;margin-top:6px}
+.req{color:#b42318;font-weight:800}
+.req-note{margin:-4px 0 6px;font-size:.82rem;color:var(--muted)}
+[aria-invalid="true"]{border-color:#b42318;background:#fff5f4}
+.overlay{position:fixed;inset:0;background:rgba(28,26,23,.65);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay[hidden]{display:none}
+.modal{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:360px;border-top:6px solid var(--mustard);box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 6px}
+.pin-input{text-align:center;font-size:1.6rem;letter-spacing:.5em;direction:ltr;font-weight:800}
+.mgr-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.subtabs{display:flex;gap:8px;margin-bottom:14px;background:var(--gray-bg);padding:5px;border-radius:12px}
+.subtabs button{flex:1;border:0;background:transparent;padding:9px 12px;border-radius:9px;font-weight:800;color:var(--muted)}
+.subtabs button.active{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.stat-val{font-size:1.4rem;font-weight:900;color:var(--ink);line-height:1.1}
+.stat-lbl{font-size:.75rem;color:var(--muted);font-weight:600;margin-top:3px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:20px;font-size:.82rem;font-weight:700;color:var(--muted)}
+.chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.76rem;font-weight:800}
+.b-new{background:var(--new-bg);color:#9a3412}
+.b-approved{background:var(--warn-bg);color:#92400e}
+.b-redeemed{background:var(--ok-bg);color:var(--ok)}
+.b-expired{background:#fee2e2;color:#b42318}
+.b-source{background:#FFF0E5;color:#A6461B;border:1px solid #f5cbb3}
+.item-row{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:10px}
+.item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.item-name{font-weight:800;font-size:1rem}
+.item-meta{font-size:.82rem;color:var(--muted)}
+.item-desc{font-size:.92rem;background:#fffdf9;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin:8px 0;white-space:pre-wrap}
+.item-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:24px;font-weight:700;font-size:.9rem;z-index:90;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+
+/* ===== Gift Landing Mode (?mode=gift) ===== */
+body.gift-mode{background:#F5E6D3;color:#3B2316;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:16px}
+body.gift-mode header,body.gift-mode main{display:none!important}
+#giftApp{display:none;width:100%;max-width:420px;background:#FFFBF5;border:2px solid #E2CBB3;border-radius:22px;padding:24px 20px;box-shadow:0 14px 34px rgba(59,35,22,.14)}
+body.gift-mode #giftApp{display:block}
+.g-header{text-align:center;margin-bottom:18px;padding-bottom:14px;border-bottom:1px dashed #E2CBB3}
+.g-title{font-size:30px;font-weight:900;letter-spacing:2px;color:#C85A28;line-height:1}
+.g-sub{font-size:13px;color:#7A5C4B;margin-top:4px;font-weight:600}
+.g-stars{color:#C85A28;font-size:14px;letter-spacing:3px;margin-top:5px}
+.g-banner{background:#FFF0E5;border:1.5px solid #C85A28;border-radius:14px;padding:14px 12px;text-align:center;margin-bottom:18px}
+.g-banner-main{font-size:16px;font-weight:800;color:#A6461B;display:block}
+.g-banner-sub{font-size:12px;color:#3B2316;margin-top:4px;display:block}
+.g-btn{width:100%;padding:14px;background:#C85A28;color:#fff;border:0;border-radius:14px;font-size:17px;font-weight:800;margin-top:8px}
+.g-btn:hover{background:#A6461B}
+.voucher-ticket{background:#F5E6D3;border:2px dashed #C85A28;border-radius:16px;padding:20px 16px;text-align:center}
+.v-code-box{background:#fff;border:2px solid #C85A28;border-radius:12px;padding:10px;margin:12px 0}
+.v-code{font-size:34px;font-weight:900;letter-spacing:6px;color:#C85A28;line-height:1.1}
+.v-share{background:#FFFBF5;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;color:#A6461B;margin:10px 0}
+.v-terms{font-size:11px;color:#7A5C4B;line-height:1.4;border-top:1px solid #E2CBB3;padding-top:10px;margin-top:10px}
+
+/* Voucher Check Card (Staff) */
+.v-check-ok{background:#e5f3e7;border:2px solid #2f7a3e;border-radius:14px;padding:16px;margin-top:12px}
+.v-check-bad{background:#fee2e2;border:2px solid #b42318;border-radius:14px;padding:16px;margin-top:12px}
+</style>
+</head>
+<body>
+
+<!-- ===== PUBLIC CUSTOMER GIFT VIEW (?mode=gift) ===== -->
+<div id="giftApp">
+  <div class="g-header">
+    <svg width="52" height="52" viewBox="0 0 64 64" style="margin:0 auto 6px;display:block;fill:none;stroke:#C85A28;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round">
+      <path d="M12 28 C12 16, 52 16, 52 28 Z"/>
+      <circle cx="26" cy="22" r="1.2" fill="#C85A28"/><circle cx="32" cy="20" r="1.2" fill="#C85A28"/><circle cx="38" cy="22" r="1.2" fill="#C85A28"/>
+      <rect x="10" y="33" width="44" height="5" rx="2.5"/>
+      <path d="M12 43 H52 V46 C52 49, 49 51, 46 51 H18 C15 51, 12 49, 12 46 Z"/>
+    </svg>
+    <div class="g-title">HAMOSAD</div>
+    <div class="g-sub">Burgers of chefs</div>
+    <div class="g-stars">★★★★★</div>
+  </div>
+
+  <div id="gFormStep">
+    <div style="text-align:center;margin-bottom:16px">
+      <h2 style="font-size:21px;margin:0 0 6px;color:#3B2316">פינוק מהמוסד מחכה לך 🍔</h2>
+      <p style="font-size:14px;color:#7A5C4B;margin:0">השאר פרטים וקבל שובר הטבה מיידי לישיבה אצלנו במקום (אפשר גם להעביר לחבר!)</p>
+    </div>
+
+    <div class="g-banner">
+      <span class="g-banner-main" id="gPerkDisplay">🍟 צ'יפס / שתייה מתנה בהזמנת המבורגר</span>
+      <span class="g-banner-sub">תקף לישיבה במקום או איסוף עצמי באבן גבירול 67</span>
+    </div>
+
+    <form id="giftForm" novalidate>
+      <label for="gName">שם מלא <span class="req">*</span></label>
+      <input id="gName" placeholder="השם שלך" required autocomplete="name">
+
+      <label for="gPhone">מספר טלפון נייד <span class="req">*</span></label>
+      <input id="gPhone" type="tel" inputmode="tel" placeholder="050-0000000" dir="ltr" style="text-align:right" required autocomplete="tel">
+
+      <button type="submit" class="g-btn" id="gSubmitBtn">קבלת שובר הטבה ←</button>
+      <div class="err" id="gErr" style="text-align:center"></div>
+    </form>
+  </div>
+
+  <div id="gTicketStep" hidden>
+    <div class="voucher-ticket">
+      <span class="badge b-redeemed" style="background:#2E7D32;color:#fff;margin-bottom:8px">✓ השובר פעיל ומוכן למימוש</span>
+      <h3 style="font-size:19px;margin:0">הטבת גלויה - HAMOSAD</h3>
+      <p id="tPerk" style="font-size:14px;color:#A6461B;font-weight:800;margin:4px 0 0"></p>
+
+      <div class="v-code-box">
+        <div style="font-size:12px;color:#7A5C4B">קוד מימוש לדלפק</div>
+        <div class="v-code" id="tCode">----</div>
+      </div>
+
+      <div style="font-size:14px;line-height:1.6">
+        <div><strong>על שם:</strong> <span id="tName"></span> (<span id="tPhone"></span>)</div>
+        <div><strong>בתוקף עד:</strong> <span id="tExp" style="color:#b42318;font-weight:800"></span></div>
+      </div>
+
+      <div class="v-share">🎁 בא לך לפנק חבר? אפשר להעביר לו את השובר למימוש חד-פעמי על שמך!</div>
+
+      <div class="v-terms">
+        * תקף למימוש חד-פעמי בהזמנת המבורגר בישיבה במקום או איסוף עצמי בדלפק בלבד.<br>
+        * ללא כפל מבצעים.
+      </div>
+    </div>
+
+    <a id="tWaBtn" href="#" target="_blank" class="btn btn-wa" style="width:100%;margin-top:14px;padding:13px;font-size:15px">
+      📲 שמור / העבר לחבר בוואטסאפ
+    </a>
+  </div>
+
+  <div style="text-align:center;font-size:12px;color:#7A5C4B;margin-top:16px">📍 אבן גבירול 67, תל אביב</div>
+</div>
+
+<!-- ===== MAIN HEADER ===== -->
+<header>
+  <div class="hdr-top">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#e8590c" stroke-width="4" stroke-linecap="round">
+          <path d="M12 28 C12 16, 52 16, 52 28 Z"/><rect x="10" y="33" width="44" height="5" rx="2.5" stroke="#e0a526"/><path d="M12 43 H52 V46 C52 49, 49 51, 46 51 H18 C15 51, 12 49, 12 46 Z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">HAMOSAD</div>
+        <div class="brand-sub">מערכת ניהול לקוחות</div>
+      </div>
+    </div>
+    <div class="sync-pill" id="syncPill"><span class="sync-dot" id="syncDot"></span><span id="syncText">מחובר</span></div>
+  </div>
+  <nav role="tablist">
+    <button type="button" id="tab-report" role="tab" aria-selected="true" aria-controls="p-report">דיווח פנייה</button>
+    <button type="button" id="tab-list" role="tab" aria-selected="false" aria-controls="p-list">לקוחות רשומים</button>
+    <button type="button" id="tab-vouchers" role="tab" aria-selected="false" aria-controls="p-vouchers">ניהול הטבות</button>
+    <button type="button" id="tab-mgr" role="tab" aria-selected="false" aria-controls="p-mgr">ניהול ובקרה 🔒</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 1. Report Complaint -->
+  <section class="panel" id="p-report" role="tabpanel" aria-labelledby="tab-report">
+    <form class="card" id="reportForm" novalidate>
+      <h2>דיווח פנייה / זיכוי לקוח</h2>
+      <p class="req-note">כל השדות המסומנים ב-<span class="req">*</span> הם שדות חובה. קביעת הפיצוי מתבצעת ע"י מנהל בלבד.</p>
+      <div class="grid2">
+        <div>
+          <label for="fName">שם לקוח <span class="req">*</span></label>
+          <input id="fName" required aria-required="true" autocomplete="off">
+        </div>
+        <div>
+          <label for="fPhone">טלפון לקוח <span class="req">*</span></label>
+          <input id="fPhone" type="tel" inputmode="tel" required aria-required="true" dir="ltr" style="text-align:right" autocomplete="off">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label for="fReporter">שם המדווח <span class="req">*</span></label>
+          <input id="fReporter" required aria-required="true" autocomplete="off">
+        </div>
+        <div>
+          <label for="fSource">מקור ההזמנה <span class="req">*</span></label>
+          <select id="fSource" required aria-required="true">
+            <option value="">בחר מקור הזמנה...</option>
+            <option value="וולט">וולט (Wolt)</option>
+            <option value="תן ביס">תן ביס</option>
+            <option value="משלוח עצמי / אתר">משלוח עצמי / אתר</option>
+            <option value="ישיבה במקום">ישיבה במקום</option>
+            <option value="איסוף עצמי (TA)">איסוף עצמי (TA)</option>
+          </select>
+        </div>
+      </div>
+      <label for="fDesc">תיאור התקלה / הפנייה <span class="req">*</span></label>
+      <textarea id="fDesc" required aria-required="true" placeholder="פרט מה קרה בהזמנה..."></textarea>
+
+      <button type="submit" class="btn btn-primary">שליחת דיווח למערכת</button>
+      <div class="err" id="reportErr"></div>
+    </form>
+  </section>
+
+  <!-- 2. Customer Status List -->
+  <section class="panel" id="p-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+    <div class="card">
+      <h2>סטטוס לקוחות רשומים ומימוש זיכויים</h2>
+      <input id="staffSearch" placeholder="חיפוש לפי שם לקוח או טלפון..." style="margin-bottom:10px">
+      <div class="chips" id="staffChips">
+        <button type="button" class="chip active" data-f="all">הכל</button>
+        <button type="button" class="chip" data-f="new">ממתין להחלטת מנהל</button>
+        <button type="button" class="chip" data-f="approved">אושר פיצוי (למימוש)</button>
+        <button type="button" class="chip" data-f="redeemed">מומש בדלפק</button>
+      </div>
+      <div id="staffList"></div>
+    </div>
+  </section>
+
+  <!-- 3. Benefits Management (Check & Redeem) -->
+  <section class="panel" id="p-vouchers" role="tabpanel" aria-labelledby="tab-vouchers" hidden>
+    <div class="card">
+      <h2>בדיקה ומימוש הטבות</h2>
+      <p class="req-note">הקלד קוד בן 4 ספרות, מספר טלפון או שם של הלקוח שהציג שובר בדלפק:</p>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="vSearchInput" placeholder="לדוגמה: 4829 או 0501234567 או שם..." autocomplete="off">
+        <button type="button" class="btn btn-dark" id="vSearchBtn" style="min-width:90px">בדיקה</button>
+      </div>
+      <div id="vCheckResult"></div>
+    </div>
+
+    <div class="card">
+      <h3>הטבות פעילות אחרונות</h3>
+      <div id="vRecentList"></div>
+    </div>
+  </section>
+
+  <!-- 4. Manager Panel (PIN 2030) -->
+  <section class="panel" id="p-mgr" role="tabpanel" aria-labelledby="tab-mgr" hidden>
+    <div class="mgr-bar">
+      <h2 style="margin:0">ממשק ניהול ובקרה — המוסד</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="lockBtn">נעילת ניהול 🔒</button>
+    </div>
+
+    <div class="subtabs">
+      <button type="button" class="active" id="sub-complaints">פניות ופיצויים</button>
+      <button type="button" id="sub-postcards">ניהול הטבות</button>
+    </div>
+
+    <!-- Manager Subtab A: Complaints -->
+    <div id="mgrComplaintsArea">
+      <div class="stats" id="cStats"></div>
+      <div class="card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <input id="mgrSearch" placeholder="חיפוש לקוח / טלפון / מדווח..." style="flex:1;min-width:180px">
+          <button type="button" class="btn btn-ghost btn-sm" id="exportCsvBtn">ייצוא CSV</button>
+        </div>
+        <div class="chips" id="mgrChips">
+          <button type="button" class="chip active" data-f="all">הכל</button>
+          <button type="button" class="chip" data-f="new">ממתין לפיצוי</button>
+          <button type="button" class="chip" data-f="approved">אושר פיצוי</button>
+          <button type="button" class="chip" data-f="redeemed">מומש</button>
+        </div>
+        <div id="mgrList"></div>
+      </div>
+    </div>
+
+    <!-- Manager Subtab B: Benefits Management -->
+    <div id="mgrPostcardsArea" hidden>
+      <div class="stats" id="vStats"></div>
+
+      <div class="card" style="border-right:4px solid var(--orange)">
+        <h3>הגדרות קמפיין — הטבת גלויה (QR)</h3>
+        <div class="grid2">
+          <div>
+            <label for="cfgPerk">טקסט הטבת גלויה שתוצג ללקוח</label>
+            <input id="cfgPerk" value="צ'יפס / שתייה מתנה בהזמנת המבורגר">
+          </div>
+          <div>
+            <label for="cfgDays">תוקף השובר (בימים)</label>
+            <input id="cfgDays" type="number" min="1" max="365" value="14">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button type="button" class="btn btn-dark btn-sm" id="saveCfgBtn">שמור הגדרות קמפיין</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="copyGiftLinkBtn">העתק קישור ל-QR</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>רשימת שוברים והטבות שהופקו</h3>
+        <input id="vMgrSearch" placeholder="חיפוש לפי שם, טלפון או קוד 4 ספרות..." style="margin-bottom:10px">
+        <div class="chips" id="vMgrChips">
+          <button type="button" class="chip active" data-f="all">הכל</button>
+          <button type="button" class="chip" data-f="active">פעילים</button>
+          <button type="button" class="chip" data-f="redeemed">מומשו</button>
+          <button type="button" class="chip" data-f="expired">פג תוקף</button>
+        </div>
+        <div id="vMgrList"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- PIN Modal -->
+<div class="overlay" id="pinOverlay" hidden>
+  <div class="modal">
+    <h3>גישת מנהל 🔒</h3>
+    <p style="font-size:.88rem;color:var(--muted);margin:0 0 12px">הזן קוד מנהל לפתיחת אפשרויות פיצוי, ניהול ונתונים:</p>
+    <input type="password" inputmode="numeric" maxlength="6" class="pin-input" id="pinInput" placeholder="••••">
+    <div class="err" id="pinErr" style="text-align:center"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button type="button" class="btn btn-primary" id="pinSubmitBtn" style="margin:0;flex:1">כניסה</button>
+      <button type="button" class="btn btn-ghost" id="pinCancelBtn">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manager Compensation Modal -->
+<div class="overlay" id="compOverlay" hidden>
+  <div class="modal" style="max-width:420px">
+    <h3>קביעת פיצוי / זיכוי ללקוח</h3>
+    <p id="compModalSub" style="font-size:.85rem;color:var(--muted);margin:0 0 10px"></p>
+    <label for="mCompType">בחירת פיצוי מהיר</label>
+    <select id="mCompType">
+      <option value="">בחר סוג פיצוי...</option>
+      <option value="ארוחת המבורגר מלאה במתנה">ארוחת המבורגר מלאה במתנה</option>
+      <option value="המבורגר במתנה בהזמנה הבאה">המבורגר במתנה בהזמנה הבאה</option>
+      <option value="צ'יפס ושתייה במתנה">צ'יפס ושתייה במתנה</option>
+      <option value="זיכוי כספי מלא">זיכוי כספי מלא</option>
+      <option value="זיכוי כספי חלקי">זיכוי כספי חלקי</option>
+      <option value="אחר">פיצוי מותאם אישית (פרט למטה)</option>
+    </select>
+    <label for="mCompDetails">פירוט הפיצוי שיופיע ללקוח</label>
+    <input id="mCompDetails" placeholder="לדוגמה: המבורגר קלאסי + צ'יפס עלינו">
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button type="button" class="btn btn-ok" id="saveCompBtn" style="flex:1">אשר פיצוי</button>
+      <button type="button" class="btn btn-ghost" id="cancelCompBtn">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+"use strict";
+
+/* ===== Config ===== */
+var PROJECT_ID = "client-manager-9c408";
+var COLLECTION = "complaints";
+var VOUCHER_COL = "postcard_vouchers";
+var CONFIG_COL = "settings";
+var API_KEY = "";
+var MANAGER_PIN = "2030";
+var LS_KEY = "hamosad_complaints_v2";
+var LS_VOUCHERS = "hamosad_vouchers_v1";
+var LS_CFG = "hamosad_postcard_cfg_v1";
+var LS_STAFF = "hamosad_staff_name";
+var SS_MGR = "hamosad_mgr_unlocked";
+var POLL_MS = 15000;
+
+var FS_ROOT = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents";
+var BASE = FS_ROOT + "/" + COLLECTION;
+var V_BASE = FS_ROOT + "/" + VOUCHER_COL;
+var CFG_DOC = FS_ROOT + "/" + CONFIG_COL + "/postcard_config";
+
+var isGiftMode = new URLSearchParams(window.location.search).get("mode") === "gift";
+if (isGiftMode) document.body.classList.add("gift-mode");
+
+/* ===== State ===== */
+var items = loadLocal(LS_KEY, []);
+var vouchers = loadLocal(LS_VOUCHERS, []);
+var postcardCfg = loadLocalObj(LS_CFG, { perkText: "צ'יפס / שתייה מתנה בהזמנת המבורגר", validDays: 14 });
+var staffFilter = "all";
+var mgrFilter = "all";
+var vMgrFilter = "all";
+var editingCompId = null;
+
+var STATUS = {
+  new: { label: "ממתין להחלטת מנהל", cls: "b-new" },
+  approved: { label: "אושר פיצוי (למימוש)", cls: "b-approved" },
+  redeemed: { label: "מומש בדלפק", cls: "b-redeemed" }
+};
+
+/* ===== Helpers ===== */
+function $(id){ return document.getElementById(id); }
+function nowIso(){ return new Date().toISOString(); }
+function uid(){ return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,7); }
+function normPhone(p){ return String(p||"").replace(/\D/g,""); }
+function fmtDate(iso){
+  if(!iso) return "";
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("he-IL");
+}
+function fmtDateTime(iso){
+  if(!iso) return "";
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("he-IL") + " " + d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"});
+}
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]});
+}
+function toast(msg){
+  var t = $("toast");
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+function setSync(state, text){
+  var dot = $("syncDot"), txt = $("syncText");
+  if(!dot || !txt) return;
+  dot.className = "sync-dot" + (state==="err"?" err":(state==="busy"?" busy":""));
+  txt.textContent = text;
+}
+function apiUrl(url){
+  return API_KEY ? url + (url.indexOf("?")===-1?"?":"&") + "key=" + encodeURIComponent(API_KEY) : url;
+}
+
+/* ===== Local Storage ===== */
+function loadLocal(k, def){ try{ var a=JSON.parse(localStorage.getItem(k)||"null"); return Array.isArray(a)?a:def; }catch(e){ return def; } }
+function loadLocalObj(k, def){ try{ var o=JSON.parse(localStorage.getItem(k)||"null"); return (o&&typeof o==="object")?o:def; }catch(e){ return def; } }
+function saveLocal(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(items));
+    localStorage.setItem(LS_VOUCHERS, JSON.stringify(vouchers));
+    localStorage.setItem(LS_CFG, JSON.stringify(postcardCfg));
+  }catch(e){}
+}
+
+/* ===== Complaints Logic ===== */
+function hasComp(c){ return !!(c.compDetails || c.compType); }
+function derivedStatus(c){
+  if(STATUS[c.status]) return c.status;
+  return c.redeemedAt ? "redeemed" : (hasComp(c) ? "approved" : "new");
+}
+
+var FIELDS = ["id","customerName","customerPhone","reporterName","source","description","compType","compDetails","status","createdAt","updatedAt","redeemedAt","redeemedBy","handledAt","handledBy"];
+function toFs(c){
+  var f={};
+  FIELDS.forEach(function(k){ f[k]={stringValue:String(c[k]||"")}; });
+  f.noComp={booleanValue:!!c.noComp};
+  return {fields:f};
+}
+function fromFs(doc){
+  var f=doc.fields||{}, c={};
+  FIELDS.forEach(function(k){ c[k]=(f[k]&&f[k].stringValue)||""; });
+  if(!c.id && doc.name) c.id = doc.name.split("/").pop();
+  c.noComp = !!(f.noComp && f.noComp.booleanValue);
+  return c;
+}
+function persistComplaint(c){
+  fetch(apiUrl(BASE + "/" + encodeURIComponent(c.id)), {
+    method:"PATCH",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(toFs(c))
+  }).catch(function(){ setSync("err","שגיאת סנכרון"); });
+}
+function deleteComplaintCloud(id){
+  fetch(apiUrl(BASE + "/" + encodeURIComponent(id)), { method:"DELETE" }).catch(function(){});
+}
+
+/* ===== Postcard Vouchers Firestore Logic ===== */
+var V_FIELDS = ["id","code","customerName","phone","rewardText","sourceType","status","createdAt","expiresAt","redeemedAt"];
+function vToFs(v){
+  var f={};
+  V_FIELDS.forEach(function(k){ f[k]={stringValue:String(v[k]||"")}; });
+  return {fields:f};
+}
+function vFromFs(doc){
+  var f=doc.fields||{}, v={};
+  V_FIELDS.forEach(function(k){ v[k]=(f[k]&&f[k].stringValue)||""; });
+  if(!v.id && doc.name) v.id = doc.name.split("/").pop();
+  if(!v.sourceType) v.sourceType = "הטבת גלויה";
+  return v;
+}
+function persistVoucher(v){
+  return fetch(apiUrl(V_BASE + "/" + encodeURIComponent(v.id)), {
+    method:"PATCH",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(vToFs(v))
+  });
+}
+function deleteVoucherCloud(id){
+  fetch(apiUrl(V_BASE + "/" + encodeURIComponent(id)), { method:"DELETE" }).catch(function(){});
+}
+function savePostcardConfigCloud(){
+  return fetch(apiUrl(CFG_DOC), {
+    method:"PATCH",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      fields:{
+        perkText:{stringValue:String(postcardCfg.perkText)},
+        validDays:{integerValue:String(postcardCfg.validDays||14)}
+      }
+    })
+  });
+}
+
+function getVoucherState(v){
+  if(v.status === "redeemed") return "redeemed";
+  if(v.expiresAt && new Date(v.expiresAt).getTime() < Date.now()) return "expired";
+  return "active";
+}
+
+/* ===== Cloud Sync ===== */
+function syncFromCloud(silent){
+  if(!silent) setSync("busy","מסנכרן...");
+  var p1 = fetch(apiUrl(BASE + "?pageSize=300")).then(function(r){ return r.ok ? r.json() : null; });
+  var p2 = fetch(apiUrl(V_BASE + "?pageSize=300")).then(function(r){ return r.ok ? r.json() : null; });
+  var p3 = fetch(apiUrl(CFG_DOC)).then(function(r){ return r.ok ? r.json() : null; });
+
+  Promise.all([p1,p2,p3]).then(function(res){
+    if(res[0] && Array.isArray(res[0].documents)){
+      items = res[0].documents.map(fromFs);
+    }
+    if(res[1] && Array.isArray(res[1].documents)){
+      vouchers = res[1].documents.map(vFromFs);
+    }
+    if(res[2] && res[2].fields){
+      var f = res[2].fields;
+      if(f.perkText && f.perkText.stringValue) postcardCfg.perkText = f.perkText.stringValue;
+      if(f.validDays && f.validDays.integerValue) postcardCfg.validDays = parseInt(f.validDays.integerValue,10) || 14;
+    }
+    saveLocal();
+    renderAll();
+    updateGiftBanner();
+    setSync("ok","מסונכרן");
+  }).catch(function(){
+    setSync("err","לא מקוון");
+  });
+}
+
+/* ===== Gift Landing Mode (?mode=gift) ===== */
+function updateGiftBanner(){
+  var el = $("gPerkDisplay");
+  if(el) el.textContent = "🍟 " + postcardCfg.perkText;
+}
+
+if($("giftForm")){
+  $("giftForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("gName").value.trim();
+    var rawPhone = normPhone($("gPhone").value);
+    var errEl = $("gErr");
+    errEl.textContent = "";
+
+    if(name.length < 2){ errEl.textContent = "נא להזין שם מלא"; return; }
+    if(rawPhone.length !== 10 || rawPhone.indexOf("05") !== 0){
+      errEl.textContent = "נא להזין מספר טלפון נייד תקין (10 ספרות)";
+      return;
+    }
+
+    var btn = $("gSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "בודק זכאות...";
+
+    fetch(apiUrl(V_BASE + "?pageSize=300")).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(data){
+      if(data && Array.isArray(data.documents)){
+        vouchers = data.documents.map(vFromFs);
+      }
+      var exists = vouchers.some(function(v){ return normPhone(v.phone) === rawPhone && (v.sourceType || "הטבת גלויה") === "הטבת גלויה"; });
+      if(exists){
+        btn.disabled = false;
+        btn.textContent = "קבלת שובר הטבה ←";
+        errEl.textContent = "מספר זה כבר ניצל הטבת גלויה בעבר";
+        return;
+      }
+
+      var activeCodes = {};
+      vouchers.forEach(function(v){ if(getVoucherState(v)==="active") activeCodes[v.code]=true; });
+      var code = "";
+      for(var i=0;i<30;i++){
+        var cand = String(Math.floor(1000 + Math.random()*9000));
+        if(!activeCodes[cand]){ code = cand; break; }
+      }
+      if(!code) code = String(Math.floor(1000 + Math.random()*9000));
+
+      var days = parseInt(postcardCfg.validDays,10) || 14;
+      var exp = new Date();
+      exp.setDate(exp.getDate() + days);
+
+      var newV = {
+        id: "v_" + rawPhone + "_" + Date.now().toString(36),
+        code: code,
+        customerName: name,
+        phone: rawPhone,
+        rewardText: postcardCfg.perkText,
+        sourceType: "הטבת גלויה",
+        status: "active",
+        createdAt: nowIso(),
+        expiresAt: exp.toISOString(),
+        redeemedAt: ""
+      };
+
+      vouchers.unshift(newV);
+      saveLocal();
+      return persistVoucher(newV).then(function(){
+        showGiftTicket(newV);
+      });
+    }).catch(function(){
+      btn.disabled = false;
+      btn.textContent = "קבלת שובר הטבה ←";
+      errEl.textContent = "אירעה שגיאת תקשורת, נסה שוב בעוד רגע";
+    });
+  });
+}
+
+function showGiftTicket(v){
+  $("tPerk").textContent = v.rewardText;
+  $("tCode").textContent = v.code;
+  $("tName").textContent = v.customerName;
+  $("tPhone").textContent = v.phone;
+  $("tExp").textContent = fmtDate(v.expiresAt);
+
+  var waMsg = encodeURIComponent(
+    "🍔 *הטבת גלויה - HAMOSAD*\n" +
+    "על שם: " + v.customerName + "\n" +
+    "ההטבה: " + v.rewardText + "\n" +
+    "קוד מימוש לדלפק: *" + v.code + "*\n" +
+    "בתוקף עד: " + fmtDate(v.expiresAt) + "\n" +
+    "📍 אבן גבירול 67, תל אביב (מימוש חד-פעמי)"
+  );
+  $("tWaBtn").href = "https://wa.me/?text=" + waMsg;
+
+  $("gFormStep").hidden = true;
+  $("gTicketStep").hidden = false;
+}
+
+/* ===== Navigation & Manager PIN (2030) ===== */
+var tabs = ["report","list","vouchers","mgr"];
+function switchTab(name){
+  if(name === "mgr" && sessionStorage.getItem(SS_MGR) !== "1"){
+    $("pinInput").value = "";
+    $("pinErr").textContent = "";
+    $("pinOverlay").hidden = false;
+    setTimeout(function(){ $("pinInput").focus(); }, 60);
+    return;
+  }
+  tabs.forEach(function(t){
+    var sel = (t === name);
+    var tabEl = $("tab-"+t);
+    var panelEl = $("p-"+t);
+    if(tabEl) tabEl.setAttribute("aria-selected", sel ? "true" : "false");
+    if(panelEl) panelEl.hidden = !sel;
+  });
+  renderAll();
+}
+
+tabs.forEach(function(t){
+  var el = $("tab-"+t);
+  if(el) el.addEventListener("click", function(){ switchTab(t); });
+});
+
+if($("pinSubmitBtn")) $("pinSubmitBtn").addEventListener("click", checkPin);
+if($("pinInput")) $("pinInput").addEventListener("keydown", function(e){ if(e.key==="Enter") checkPin(); });
+if($("pinCancelBtn")) $("pinCancelBtn").addEventListener("click", function(){ $("pinOverlay").hidden = true; });
+if($("lockBtn")) $("lockBtn").addEventListener("click", function(){
+  sessionStorage.removeItem(SS_MGR);
+  switchTab("report");
+  toast("ממשק הניהול ננעל");
+});
+
+function checkPin(){
+  if($("pinInput").value.trim() === MANAGER_PIN){
+    sessionStorage.setItem(SS_MGR, "1");
+    $("pinOverlay").hidden = true;
+    switchTab("mgr");
+  } else {
+    $("pinErr").textContent = "קוד מנהל שגוי";
+    $("pinInput").value = "";
+  }
+}
+
+/* Manager Subtabs */
+if($("sub-complaints")) $("sub-complaints").addEventListener("click", function(){
+  $("sub-complaints").classList.add("active");
+  $("sub-postcards").classList.remove("active");
+  $("mgrComplaintsArea").hidden = false;
+  $("mgrPostcardsArea").hidden = true;
+});
+if($("sub-postcards")) $("sub-postcards").addEventListener("click", function(){
+  $("sub-postcards").classList.add("active");
+  $("sub-complaints").classList.remove("active");
+  $("mgrPostcardsArea").hidden = false;
+  $("mgrComplaintsArea").hidden = true;
+  $("cfgPerk").value = postcardCfg.perkText;
+  $("cfgDays").value = postcardCfg.validDays;
+});
+
+/* ===== Staff Complaint Form ===== */
+if($("fReporter") && localStorage.getItem(LS_STAFF)) $("fReporter").value = localStorage.getItem(LS_STAFF);
+
+if($("reportForm")) $("reportForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var errEl = $("reportErr");
+  errEl.textContent = "";
+
+  var fields = [
+    { el: $("fName"), name: "שם לקוח" },
+    { el: $("fPhone"), name: "טלפון לקוח" },
+    { el: $("fReporter"), name: "שם המדווח" },
+    { el: $("fSource"), name: "מקור ההזמנה" },
+    { el: $("fDesc"), name: "תיאור התקלה" }
+  ];
+
+  var valid = true;
+  fields.forEach(function(f){
+    var val = f.el.value.trim();
+    if(!val){
+      f.el.setAttribute("aria-invalid","true");
+      valid = false;
+    } else {
+      f.el.removeAttribute("aria-invalid");
+    }
+  });
+
+  if(!valid){
+    errEl.textContent = "חובה למלא את כל השדות המסומנים בכוכבית (*)";
+    return;
+  }
+
+  var phoneDigits = normPhone($("fPhone").value);
+  if(phoneDigits.length < 9){
+    $("fPhone").setAttribute("aria-invalid","true");
+    errEl.textContent = "נא להזין מספר טלפון תקין";
+    return;
+  }
+
+  var reporter = $("fReporter").value.trim();
+  localStorage.setItem(LS_STAFF, reporter);
+
+  var item = {
+    id: uid(),
+    customerName: $("fName").value.trim(),
+    customerPhone: phoneDigits,
+    reporterName: reporter,
+    source: $("fSource").value,
+    description: $("fDesc").value.trim(),
+    compType: "",
+    compDetails: "",
+    status: "new",
+    createdAt: nowIso(),
+    updatedAt: nowIso(),
+    redeemedAt: "",
+    redeemedBy: "",
+    handledAt: "",
+    handledBy: "",
+    noComp: false
+  };
+
+  items.unshift(item);
+  saveLocal();
+  persistComplaint(item);
+
+  $("fName").value = "";
+  $("fPhone").value = "";
+  $("fSource").value = "";
+  $("fDesc").value = "";
+  toast("הפנייה נשמרה והועברה לטיפול מנהל");
+  switchTab("list");
+});
+
+/* ===== Staff & Manager Filters ===== */
+if($("staffChips")) $("staffChips").addEventListener("click", function(e){
+  var b = e.target.closest(".chip"); if(!b) return;
+  staffFilter = b.dataset.f;
+  $("staffChips").querySelectorAll(".chip").forEach(function(c){ c.classList.toggle("active", c===b); });
+  renderStaffList();
+});
+if($("staffSearch")) $("staffSearch").addEventListener("input", renderStaffList);
+
+if($("mgrChips")) $("mgrChips").addEventListener("click", function(e){
+  var b = e.target.closest(".chip"); if(!b) return;
+  mgrFilter = b.dataset.f;
+  $("mgrChips").querySelectorAll(".chip").forEach(function(c){ c.classList.toggle("active", c===b); });
+  renderMgrList();
+});
+if($("mgrSearch")) $("mgrSearch").addEventListener("input", renderMgrList);
+
+if($("vMgrChips")) $("vMgrChips").addEventListener("click", function(e){
+  var b = e.target.closest(".chip"); if(!b) return;
+  vMgrFilter = b.dataset.f;
+  $("vMgrChips").querySelectorAll(".chip").forEach(function(c){ c.classList.toggle("active", c===b); });
+  renderVMgrList();
+});
+if($("vMgrSearch")) $("vMgrSearch").addEventListener("input", renderVMgrList);
+
+/* ===== Rendering Complaints ===== */
+function sortedComplaints(){
+  return items.slice().sort(function(a,b){ return String(b.createdAt).localeCompare(String(a.createdAt)); });
+}
+function matchComplaint(c, q){
+  if(!q) return true;
+  var qd = normPhone(q), ql = q.trim().toLowerCase();
+  if(qd.length >= 3 && normPhone(c.customerPhone).indexOf(qd) !== -1) return true;
+  return [c.customerName, c.reporterName, c.description, c.source].join(" ").toLowerCase().indexOf(ql) !== -1;
+}
+
+function renderStaffList(){
+  var box = $("staffList");
+  if(!box) return;
+  var q = $("staffSearch").value;
+  var list = sortedComplaints().filter(function(c){
+    var st = derivedStatus(c);
+    if(staffFilter !== "all" && st !== staffFilter) return false;
+    return matchComplaint(c, q);
+  });
+
+  if(!list.length){
+    box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px">אין רשומות להצגה</div>';
+    return;
+  }
+
+  box.innerHTML = list.map(function(c){
+    var st = derivedStatus(c);
+    var stObj = STATUS[st] || STATUS.new;
+    var compText = c.compDetails || c.compType;
+    return '<div class="item-row">' +
+      '<div class="item-head">' +
+        '<div><span class="item-name">' + esc(c.customerName) + '</span> · <span dir="ltr">' + esc(c.customerPhone) + '</span></div>' +
+        '<span class="badge ' + stObj.cls + '">' + stObj.label + '</span>' +
+      '</div>' +
+      (compText ? '<div style="font-size:.9rem;font-weight:700;color:#92400e;margin-top:4px">פיצוי מאושר: ' + esc(compText) + '</div>' : '') +
+      (st === "approved" ? '<div class="item-actions"><button type="button" class="btn btn-ok btn-sm" onclick="window._redeemComp(\'' + esc(c.id) + '\')">סמן כמומש בדלפק ✓</button></div>' : '') +
+    '</div>';
+  }).join("");
+}
+
+window._redeemComp = function(id){
+  var c = items.find(function(x){ return x.id === id; });
+  if(!c) return;
+  if(!confirm("לסמן שהלקוח " + c.customerName + " קיבל את הפיצוי בדלפק?")) return;
+  c.status = "redeemed";
+  c.redeemedAt = nowIso();
+  c.updatedAt = nowIso();
+  saveLocal(); renderAll(); persistComplaint(c);
+  toast("הפיצוי סומן כמומש");
+};
+
+function renderMgrList(){
+  var box = $("mgrList");
+  if(!box) return;
+  var all = sortedComplaints();
+  var cNew = all.filter(function(c){ return derivedStatus(c)==="new"; }).length;
+  var cApp = all.filter(function(c){ return derivedStatus(c)==="approved"; }).length;
+  var cRed = all.filter(function(c){ return derivedStatus(c)==="redeemed"; }).length;
+
+  $("cStats").innerHTML =
+    '<div class="stat"><div class="stat-val">' + all.length + '</div><div class="stat-lbl">סה"כ פניות</div></div>' +
+    '<div class="stat"><div class="stat-val" style="color:#c44a08">' + cNew + '</div><div class="stat-lbl">ממתין לפיצוי</div></div>' +
+    '<div class="stat"><div class="stat-val" style="color:#b45309">' + cApp + '</div><div class="stat-lbl">אושר למימוש</div></div>' +
+    '<div class="stat"><div class="stat-val" style="color:#2f7a3e">' + cRed + '</div><div class="stat-lbl">מומש</div></div>';
+
+  var q = $("mgrSearch").value;
+  var list = all.filter(function(c){
+    var st = derivedStatus(c);
+    if(mgrFilter !== "all" && st !== mgrFilter) return false;
+    return matchComplaint(c, q);
+  });
+
+  if(!list.length){
+    box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px">אין פניות תואמות</div>';
+    return;
+  }
+
+  box.innerHTML = list.map(function(c){
+    var st = derivedStatus(c);
+    var stObj = STATUS[st] || STATUS.new;
+    var compText = c.compDetails || c.compType;
+    var waPhone = "972" + normPhone(c.customerPhone).replace(/^0/,"");
+    var waMsg = encodeURIComponent(
+      "היי " + c.customerName + ", כאן צוות המוסד 🍔\n" +
+      "תודה שפנית אלינו, חשוב לנו שתצא מרוצה.\n" +
+      (compText ? "עדכנו עבורך פיצוי בהזמנה הבאה: *" + compText + "*.\n" : "") +
+      "נשמח לראותך אצלנו באבן גבירול 67!"
+    );
+
+    return '<div class="item-row">' +
+      '<div class="item-head">' +
+        '<div>' +
+          '<div class="item-name">' + esc(c.customerName) + ' · <span dir="ltr">' + esc(c.customerPhone) + '</span></div>' +
+          '<div class="item-meta">' + esc(fmtDateTime(c.createdAt)) + ' | מקור: ' + esc(c.source||"-") + ' | דווח ע"י: ' + esc(c.reporterName) + '</div>' +
+        '</div>' +
+        '<span class="badge ' + stObj.cls + '">' + stObj.label + '</span>' +
+      '</div>' +
+      '<div class="item-desc">' + esc(c.description) + '</div>' +
+      (compText ? '<div style="font-weight:800;color:#92400e;font-size:.9rem;margin-bottom:6px">פיצוי מאושר: ' + esc(compText) + '</div>' : '') +
+      '<div class="item-actions">' +
+        '<button type="button" class="btn btn-dark btn-sm" onclick="window._openComp(\'' + esc(c.id) + '\')">' + (compText ? "עדכן פיצוי" : "קבע פיצוי") + '</button>' +
+        '<a href="https://wa.me/' + waPhone + '?text=' + waMsg + '" target="_blank" class="btn btn-wa btn-sm">📲 וואטסאפ ללקוח</a>' +
+        (st !== "redeemed" ? '<button type="button" class="btn btn-ok btn-sm" onclick="window._redeemComp(\'' + esc(c.id) + '\')">סמן מומש</button>' : '') +
+        '<button type="button" class="btn btn-danger btn-sm" onclick="window._delComp(\'' + esc(c.id) + '\')">מחק</button>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+window._openComp = function(id){
+  var c = items.find(function(x){ return x.id === id; });
+  if(!c) return;
+  editingCompId = id;
+  $("compModalSub").textContent = "עבור: " + c.customerName + " (" + c.customerPhone + ")";
+  $("mCompType").value = c.compType || "";
+  $("mCompDetails").value = c.compDetails || "";
+  $("compOverlay").hidden = false;
+};
+if($("mCompType")) $("mCompType").addEventListener("change", function(){
+  if($("mCompType").value && $("mCompType").value !== "אחר"){
+    $("mCompDetails").value = $("mCompType").value;
+  }
+});
+if($("cancelCompBtn")) $("cancelCompBtn").addEventListener("click", function(){ $("compOverlay").hidden = true; editingCompId = null; });
+if($("saveCompBtn")) $("saveCompBtn").addEventListener("click", function(){
+  var c = items.find(function(x){ return x.id === editingCompId; });
+  if(!c) return;
+  var det = $("mCompDetails").value.trim() || $("mCompType").value;
+  if(!det){ alert("נא לבחור או להזין פיצוי"); return; }
+  c.compType = $("mCompType").value;
+  c.compDetails = det;
+  if(derivedStatus(c) === "new") c.status = "approved";
+  c.handledAt = nowIso();
+  c.updatedAt = nowIso();
+  $("compOverlay").hidden = true;
+  editingCompId = null;
+  saveLocal(); renderAll(); persistComplaint(c);
+  toast("הפיצוי אושר ועודכן");
+});
+window._delComp = function(id){
+  if(!confirm("למחוק לצמיתות את הפנייה הזו?")) return;
+  items = items.filter(function(x){ return x.id !== id; });
+  saveLocal(); renderAll(); deleteComplaintCloud(id);
+  toast("הפנייה נמחקה");
+};
+
+/* ===== Benefits / Vouchers Logic ===== */
+if($("vSearchBtn")) $("vSearchBtn").addEventListener("click", runVoucherCheck);
+if($("vSearchInput")) $("vSearchInput").addEventListener("keydown", function(e){ if(e.key==="Enter") runVoucherCheck(); });
+
+function runVoucherCheck(){
+  var q = $("vSearchInput").value.trim();
+  var box = $("vCheckResult");
+  if(!q){ box.innerHTML = ""; return; }
+  var qd = normPhone(q), ql = q.toLowerCase();
+
+  var found = vouchers.filter(function(v){
+    if(v.code === q) return true;
+    if(qd.length >= 4 && normPhone(v.phone).indexOf(qd) !== -1) return true;
+    return v.customerName.toLowerCase().indexOf(ql) !== -1;
+  });
+
+  if(!found.length){
+    box.innerHTML = '<div class="v-check-bad"><strong>לא נמצאה הטבה תואמת</strong><div style="font-size:.88rem;margin-top:4px">בדוק שוב את קוד 4 הספרות או מספר הטלפון של הלקוח.</div></div>';
+    return;
+  }
+
+  box.innerHTML = found.map(function(v){
+    var st = getVoucherState(v);
+    var srcLabel = v.sourceType || "הטבת גלויה";
+    if(st === "active"){
+      return '<div class="v-check-ok">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+          '<div><span class="badge b-redeemed">✓ תקף למימוש</span> <span class="badge b-source">' + esc(srcLabel) + '</span></div>' +
+          '<strong style="font-size:1.2rem;letter-spacing:2px">#' + esc(v.code) + '</strong>' +
+        '</div>' +
+        '<div style="font-weight:800;font-size:1.05rem;margin-top:6px">' + esc(v.customerName) + ' (' + esc(v.phone) + ')</div>' +
+        '<div style="font-weight:700;color:#1b5e20;margin:4px 0">הטבה: ' + esc(v.rewardText) + '</div>' +
+        '<div style="font-size:.82rem;color:var(--muted)">בתוקף עד: ' + esc(fmtDate(v.expiresAt)) + '</div>' +
+        '<button type="button" class="btn btn-ok" style="width:100%;margin-top:10px" onclick="window._redeemVoucher(\'' + esc(v.id) + '\')">סמן הטבה כמומשה בדלפק ✓</button>' +
+      '</div>';
+    } else if(st === "redeemed"){
+      return '<div class="v-check-bad">' +
+        '<div style="display:flex;gap:6px;align-items:center"><span class="badge b-expired">✕ לא תקף – כבר מומש</span> <span class="badge b-source">' + esc(srcLabel) + '</span></div>' +
+        '<div style="font-weight:800;margin-top:6px">' + esc(v.customerName) + ' (#' + esc(v.code) + ')</div>' +
+        '<div style="font-size:.88rem;margin-top:2px">ההטבה כבר נוצלה בתאריך: ' + esc(fmtDateTime(v.redeemedAt)) + '</div>' +
+      '</div>';
+    } else {
+      return '<div class="v-check-bad">' +
+        '<div style="display:flex;gap:6px;align-items:center"><span class="badge b-expired">✕ לא תקף – פג תוקף</span> <span class="badge b-source">' + esc(srcLabel) + '</span></div>' +
+        '<div style="font-weight:800;margin-top:6px">' + esc(v.customerName) + ' (#' + esc(v.code) + ')</div>' +
+        '<div style="font-size:.88rem;margin-top:2px">תוקף ההטבה הסתיים בתאריך: ' + esc(fmtDate(v.expiresAt)) + '</div>' +
+      '</div>';
+    }
+  }).join("");
+}
+
+window._redeemVoucher = function(id){
+  var v = vouchers.find(function(x){ return x.id === id; });
+  if(!v) return;
+  if(!confirm("האם הלקוח נמצא בדלפק וההטבה של " + v.customerName + " (קוד " + v.code + ") ממומשת כעת?")) return;
+  v.status = "redeemed";
+  v.redeemedAt = nowIso();
+  saveLocal();
+  persistVoucher(v);
+  renderAll();
+  runVoucherCheck();
+  toast("ההטבה סומנה כמומשת וננעלה במערכת");
+};
+
+function renderRecentVouchers(){
+  var box = $("vRecentList");
+  if(!box) return;
+  var list = vouchers.slice().sort(function(a,b){ return String(b.createdAt).localeCompare(String(a.createdAt)); }).slice(0,10);
+  if(!list.length){
+    box.innerHTML = '<div style="color:var(--muted);font-size:.9rem">עדיין לא הופקו הטבות.</div>';
+    return;
+  }
+  box.innerHTML = list.map(function(v){
+    var st = getVoucherState(v);
+    var srcLabel = v.sourceType || "הטבת גלויה";
+    var bCls = st==="active" ? "b-approved" : (st==="redeemed" ? "b-redeemed" : "b-expired");
+    var bTxt = st==="active" ? "פעיל" : (st==="redeemed" ? "מומש" : "פג תוקף");
+    return '<div class="item-row" style="padding:10px 12px">' +
+      '<div class="item-head" style="margin:0">' +
+        '<div><strong>' + esc(v.customerName) + '</strong> · קוד <strong>' + esc(v.code) + '</strong> <span class="badge b-source" style="margin-right:4px">' + esc(srcLabel) + '</span></div>' +
+        '<span class="badge ' + bCls + '">' + bTxt + '</span>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+/* Manager Benefits Controls */
+if($("saveCfgBtn")) $("saveCfgBtn").addEventListener("click", function(){
+  var perk = $("cfgPerk").value.trim();
+  var days = parseInt($("cfgDays").value,10);
+  if(!perk || !days || days < 1){ alert("נא למלא טקסט הטבה וימי תוקף תקינים"); return; }
+  postcardCfg.perkText = perk;
+  postcardCfg.validDays = days;
+  saveLocal();
+  savePostcardConfigCloud();
+  toast("הגדרות הטבת גלויה נשמרו!");
+});
+
+if($("copyGiftLinkBtn")) $("copyGiftLinkBtn").addEventListener("click", function(){
+  var url = window.location.origin + window.location.pathname + "?mode=gift";
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(url).then(function(){ toast("הקישור ל-QR הועתק: " + url); });
+  } else {
+    prompt("העתק קישור זה ליצירת קוד QR:", url);
+  }
+});
+
+function renderVMgrList(){
+  var box = $("vMgrList");
+  if(!box) return;
+  var all = vouchers.slice().sort(function(a,b){ return String(b.createdAt).localeCompare(String(a.createdAt)); });
+  var total = all.length;
+  var redCount = all.filter(function(v){ return getVoucherState(v)==="redeemed"; }).length;
+  var actCount = all.filter(function(v){ return getVoucherState(v)==="active"; }).length;
+  var conv = total ? Math.round((redCount/total)*100) : 0;
+
+  $("vStats").innerHTML =
+    '<div class="stat"><div class="stat-val">' + total + '</div><div class="stat-lbl">סה"כ הטבות שהופקו</div></div>' +
+    '<div class="stat"><div class="stat-val" style="color:#2f7a3e">' + redCount + ' (' + conv + '%)</div><div class="stat-lbl">מומשו בפועל</div></div>' +
+    '<div class="stat"><div class="stat-val" style="color:#b45309">' + actCount + '</div><div class="stat-lbl">פעילות כרגע</div></div>';
+
+  var q = $("vMgrSearch").value.trim();
+  var qd = normPhone(q), ql = q.toLowerCase();
+  var list = all.filter(function(v){
+    var st = getVoucherState(v);
+    if(vMgrFilter !== "all" && st !== vMgrFilter) return false;
+    if(!q) return true;
+    if(v.code === q) return true;
+    if(qd.length >= 3 && normPhone(v.phone).indexOf(qd) !== -1) return true;
+    return [v.customerName, v.sourceType].join(" ").toLowerCase().indexOf(ql) !== -1;
+  });
+
+  if(!list.length){
+    box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px">אין הטבות להצגה</div>';
+    return;
+  }
+
+  box.innerHTML = list.map(function(v){
+    var st = getVoucherState(v);
+    var srcLabel = v.sourceType || "הטבת גלויה";
+    var bCls = st==="active" ? "b-approved" : (st==="redeemed" ? "b-redeemed" : "b-expired");
+    var bTxt = st==="active" ? "פעיל" : (st==="redeemed" ? "מומש" : "פג תוקף");
+    var waPhone = "972" + normPhone(v.phone).replace(/^0/,"");
+    var waMsg = encodeURIComponent(
+      "היי " + v.customerName + ", כאן צוות המוסד 🍔\n" +
+      "מחכים לפנק אותך אצלנו באבן גבירול 67 עם " + srcLabel + ": *" + v.rewardText + "* (קוד " + v.code + ", בתוקף עד " + fmtDate(v.expiresAt) + ")."
+    );
+
+    return '<div class="item-row">' +
+      '<div class="item-head">' +
+        '<div>' +
+          '<div class="item-name">' + esc(v.customerName) + ' · <span dir="ltr">' + esc(v.phone) + '</span> · קוד <strong>#' + esc(v.code) + '</strong></div>' +
+          '<div class="item-meta">הופק: ' + esc(fmtDate(v.createdAt)) + ' | תוקף: ' + esc(fmtDate(v.expiresAt)) + (v.redeemedAt ? ' | מומש: ' + esc(fmtDateTime(v.redeemedAt)) : '') + '</div>' +
+        '</div>' +
+        '<span class="badge ' + bCls + '">' + bTxt + '</span>' +
+      '</div>' +
+      '<div style="font-size:.88rem;color:var(--muted);margin-top:4px"><span class="badge b-source" style="margin-left:6px">' + esc(srcLabel) + '</span> ' + esc(v.rewardText) + '</div>' +
+      '<div class="item-actions">' +
+        '<a href="https://wa.me/' + waPhone + '?text=' + waMsg + '" target="_blank" class="btn btn-wa btn-sm">📲 וואטסאפ אישי</a>' +
+        (st === "redeemed" ? '<button type="button" class="btn btn-ghost btn-sm" onclick="window._resetVoucher(\'' + esc(v.id) + '\')">אפס לפעיל</button>' : '') +
+        '<button type="button" class="btn btn-ghost btn-sm" onclick="window._extendVoucher(\'' + esc(v.id) + '\')">הארך ב-7 ימים</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" onclick="window._delVoucher(\'' + esc(v.id) + '\')">מחק</button>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+window._resetVoucher = function(id){
+  var v = vouchers.find(function(x){ return x.id === id; });
+  if(!v) return;
+  v.status = "active";
+  v.redeemedAt = "";
+  saveLocal(); persistVoucher(v); renderAll();
+  toast("ההטבה אופסה למצב פעיל");
+};
+window._extendVoucher = function(id){
+  var v = vouchers.find(function(x){ return x.id === id; });
+  if(!v) return;
+  var base = (v.expiresAt && new Date(v.expiresAt).getTime() > Date.now()) ? new Date(v.expiresAt) : new Date();
+  base.setDate(base.getDate() + 7);
+  v.expiresAt = base.toISOString();
+  if(v.status !== "redeemed") v.status = "active";
+  saveLocal(); persistVoucher(v); renderAll();
+  toast("תוקף ההטבה הוארך ב-7 ימים");
+};
+window._delVoucher = function(id){
+  if(!confirm("למחוק רשומת הטבה זו?")) return;
+  vouchers = vouchers.filter(function(x){ return x.id !== id; });
+  saveLocal(); renderAll(); deleteVoucherCloud(id);
+  toast("ההטבה נמחקה");
+};
+
+/* ===== Export CSV ===== */
+if($("exportCsvBtn")) $("exportCsvBtn").addEventListener("click", function(){
+  var head = ["תאריך","שם לקוח","טלפון","מקור","מדווח","תיאור","פיצוי","סטטוס"];
+  var rows = sortedComplaints().map(function(c){
+    return [fmtDateTime(c.createdAt), c.customerName, c.customerPhone, c.source, c.reporterName, c.description, c.compDetails||c.compType, (STATUS[derivedStatus(c)]||STATUS.new).label];
+  });
+  var csv = "\uFEFF" + [head].concat(rows).map(function(r){
+    return r.map(function(v){ return '"' + String(v==null?"":v).replace(/"/g,'""') + '"'; }).join(",");
+  }).join("\r\n");
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+  a.download = "hamosad-complaints-" + new Date().toISOString().slice(0,10) + ".csv";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+});
+
+/* ===== Render All & Lifecycle ===== */
+function renderAll(){
+  renderStaffList();
+  renderRecentVouchers();
+  renderMgrList();
+  renderVMgrList();
+}
+
+window.addEventListener("storage", function(e){
+  if(e.key === LS_KEY || e.key === LS_VOUCHERS){
+    items = loadLocal(LS_KEY, []);
+    vouchers = loadLocal(LS_VOUCHERS, []);
+    renderAll();
+  }
+});
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) syncFromCloud(true); });
+setInterval(function(){ if(!document.hidden) syncFromCloud(true); }, POLL_MS);
+window.addEventListener("online", function(){ syncFromCloud(false); });
+
+renderAll();
+updateGiftBanner();
+syncFromCloud(false);
+});
+</script>
+</body>
+</html>
