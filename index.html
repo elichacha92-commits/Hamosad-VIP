@@ -1157,12 +1157,11 @@ function renderMgrList(){
     var waPhone = "972" + normPhone(c.customerPhone).replace(/^0/,"");
         var waMsg = encodeURIComponent(
       "היי " + c.customerName + ", כאן צוות המוסד 🍔\n" +
-      "תודה שפנית אלינו, חשוב לנו שתצא מרוצה.\n" +
+      "מתנצלים על החוויה הלא נעימה, חשוב לנו שתצא מרוצה.\n" +
       (compText ? "עדכנו עבורך פיצוי בהזמנה הבאה: *" + compText + "*.\n" : "") +
       "המימוש תקף בהצגת הודעה זו בלבד בדלפק באבן גבירול 67, תל אביב.\n" +
       "נשמח לראותך!"
     );
-
     return '<div class="item-row">' +
       '<div class="item-head">' +
         '<div>' +
