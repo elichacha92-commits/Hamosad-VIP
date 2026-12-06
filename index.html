@@ -19,6 +19,9 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Heebo',system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid var(--orange);outline-offset:2px;
+}
 header{background:var(--ink);color:#fff;padding:14px 16px 0;position:sticky;top:0;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.15)}
 .hdr-top{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:10px}
@@ -58,7 +61,7 @@ textarea{min-height:92px;resize:vertical}
 [aria-invalid="true"]{border-color:#b42318;background:#fff5f4}
 .overlay{position:fixed;inset:0;background:rgba(28,26,23,.65);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .overlay[hidden]{display:none}
-.modal{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:360px;border-top:6px solid var(--mustard);box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.modal{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:360px;border-top:6px solid var(--mustard);box-shadow:0 16px 40px rgba(0,0,0,.25);max-height:88vh;overflow-y:auto}
 .modal h3{margin:0 0 6px}
 .pin-input{text-align:center;font-size:1.6rem;letter-spacing:.5em;direction:ltr;font-weight:800}
 .mgr-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -111,6 +114,58 @@ body.gift-mode #giftApp{display:block}
 /* Voucher Check Card (Staff) */
 .v-check-ok{background:#e5f3e7;border:2px solid #2f7a3e;border-radius:14px;padding:16px;margin-top:12px}
 .v-check-bad{background:#fee2e2;border:2px solid #b42318;border-radius:14px;padding:16px;margin-top:12px}
+
+/* ===== Accessibility Widget & Adjustments ===== */
+#a11yBtn{
+  position:fixed;left:14px;bottom:82px;z-index:60;
+  width:46px;height:46px;border-radius:50%;
+  background:var(--ink);color:#fff;border:2px solid var(--mustard);
+  box-shadow:0 6px 18px rgba(0,0,0,.22);
+  display:inline-flex;align-items:center;justify-content:center;
+}
+body.gift-mode #a11yBtn{bottom:18px;left:14px}
+#a11yBtn:hover{background:#2d2924}
+.a11y-opt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.a11y-opt-row:last-of-type{border-bottom:0}
+.a11y-opt-title{font-weight:800;font-size:.92rem}
+.a11y-opt-sub{font-size:.78rem;color:var(--muted)}
+.a11y-statement{background:#fffdf9;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;font-size:.84rem;line-height:1.55}
+
+html.a11y-large-text{font-size:114%}
+html.a11y-xlarge-text{font-size:128%}
+
+html.a11y-high-contrast body,
+html.a11y-high-contrast body.gift-mode{background:#000000!important;color:#ffffff!important}
+html.a11y-high-contrast .card,
+html.a11y-high-contrast .item-row,
+html.a11y-high-contrast .stat,
+html.a11y-high-contrast .modal,
+html.a11y-high-contrast #giftApp,
+html.a11y-high-contrast .voucher-ticket,
+html.a11y-high-contrast .v-code-box,
+html.a11y-high-contrast .a11y-statement{
+  background:#111111!important;color:#ffffff!important;border-color:#ffd43b!important;box-shadow:none!important;
+}
+html.a11y-high-contrast input,
+html.a11y-high-contrast select,
+html.a11y-high-contrast textarea{
+  background:#000000!important;color:#ffffff!important;border-color:#ffd43b!important;
+}
+html.a11y-high-contrast .item-meta,
+html.a11y-high-contrast .req-note,
+html.a11y-high-contrast .stat-lbl,
+html.a11y-high-contrast .g-sub,
+html.a11y-high-contrast .v-terms,
+html.a11y-high-contrast .a11y-opt-sub{color:#e5e5e5!important}
+
+html.a11y-underline-links a,
+html.a11y-underline-links .btn-wa{text-decoration:underline!important;text-underline-offset:3px}
+
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important;
+}
 </style>
 </head>
 <body>
@@ -118,7 +173,7 @@ body.gift-mode #giftApp{display:block}
 <!-- ===== PUBLIC CUSTOMER GIFT VIEW (?mode=gift) ===== -->
 <div id="giftApp">
   <div class="g-header">
-    <svg width="52" height="52" viewBox="0 0 64 64" style="margin:0 auto 6px;display:block;fill:none;stroke:#C85A28;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round">
+    <svg width="52" height="52" viewBox="0 0 64 64" style="margin:0 auto 6px;display:block;fill:none;stroke:#C85A28;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true">
       <path d="M12 28 C12 16, 52 16, 52 28 Z"/>
       <circle cx="26" cy="22" r="1.2" fill="#C85A28"/><circle cx="32" cy="20" r="1.2" fill="#C85A28"/><circle cx="38" cy="22" r="1.2" fill="#C85A28"/>
       <rect x="10" y="33" width="44" height="5" rx="2.5"/>
@@ -126,7 +181,7 @@ body.gift-mode #giftApp{display:block}
     </svg>
     <div class="g-title">HAMOSAD</div>
     <div class="g-sub">Burgers of chefs</div>
-    <div class="g-stars">★★★★★</div>
+    <div class="g-stars" aria-hidden="true">★★★★★</div>
   </div>
 
   <div id="gFormStep">
@@ -148,7 +203,7 @@ body.gift-mode #giftApp{display:block}
       <input id="gPhone" type="tel" inputmode="tel" placeholder="050-0000000" dir="ltr" style="text-align:right" required autocomplete="tel">
 
       <button type="submit" class="g-btn" id="gSubmitBtn">קבלת שובר הטבה ←</button>
-      <div class="err" id="gErr" style="text-align:center"></div>
+      <div class="err" id="gErr" role="alert" aria-live="polite" style="text-align:center"></div>
     </form>
   </div>
 
@@ -176,7 +231,7 @@ body.gift-mode #giftApp{display:block}
       </div>
     </div>
 
-    <a id="tWaBtn" href="#" target="_blank" class="btn btn-wa" style="width:100%;margin-top:14px;padding:13px;font-size:15px">
+    <a id="tWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="width:100%;margin-top:14px;padding:13px;font-size:15px">
       📲 שמור / העבר לחבר בוואטסאפ
     </a>
   </div>
@@ -189,7 +244,7 @@ body.gift-mode #giftApp{display:block}
   <div class="hdr-top">
     <div class="brand">
       <div class="brand-logo">
-        <svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#e8590c" stroke-width="4" stroke-linecap="round">
+        <svg width="22" height="22" viewBox="0 0 64 64" fill="none" stroke="#e8590c" stroke-width="4" stroke-linecap="round" aria-hidden="true">
           <path d="M12 28 C12 16, 52 16, 52 28 Z"/><rect x="10" y="33" width="44" height="5" rx="2.5" stroke="#e0a526"/><path d="M12 43 H52 V46 C52 49, 49 51, 46 51 H18 C15 51, 12 49, 12 46 Z"/>
         </svg>
       </div>
@@ -200,7 +255,7 @@ body.gift-mode #giftApp{display:block}
     </div>
     <div class="sync-pill" id="syncPill"><span class="sync-dot" id="syncDot"></span><span id="syncText">מחובר</span></div>
   </div>
-  <nav role="tablist">
+  <nav role="tablist" aria-label="ניווט ראשי">
     <button type="button" id="tab-report" role="tab" aria-selected="true" aria-controls="p-report">דיווח פנייה</button>
     <button type="button" id="tab-list" role="tab" aria-selected="false" aria-controls="p-list">לקוחות רשומים</button>
     <button type="button" id="tab-vouchers" role="tab" aria-selected="false" aria-controls="p-vouchers">ניהול הטבות</button>
@@ -245,7 +300,7 @@ body.gift-mode #giftApp{display:block}
       <textarea id="fDesc" required aria-required="true" placeholder="פרט מה קרה בהזמנה..."></textarea>
 
       <button type="submit" class="btn btn-primary">שליחת דיווח למערכת</button>
-      <div class="err" id="reportErr"></div>
+      <div class="err" id="reportErr" role="alert" aria-live="polite"></div>
     </form>
   </section>
 
@@ -349,13 +404,81 @@ body.gift-mode #giftApp{display:block}
   </section>
 </main>
 
+<!-- Floating Accessibility Button -->
+<button type="button" id="a11yBtn" aria-label="תפריט התאמות והצהרת נגישות" aria-haspopup="dialog" aria-controls="a11yOverlay">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="4.5" r="1.8" fill="currentColor" stroke="none"/>
+    <path d="M5 8.5h14"/>
+    <path d="M12 8.5v5.5"/>
+    <path d="M8.5 20l3.5-6 3.5 6"/>
+  </svg>
+</button>
+
+<!-- Accessibility Menu & Statement Modal -->
+<div class="overlay" id="a11yOverlay" role="dialog" aria-modal="true" aria-labelledby="a11yTitle" hidden>
+  <div class="modal" style="max-width:440px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+      <h3 id="a11yTitle" style="margin:0">התאמות והצהרת נגישות ♿</h3>
+      <button type="button" class="btn btn-ghost btn-sm" id="a11yCloseTopBtn" aria-label="סגור תפריט נגישות">✕</button>
+    </div>
+
+    <div class="a11y-opt-row">
+      <div>
+        <div class="a11y-opt-title">גודל טקסט</div>
+        <div class="a11y-opt-sub">הגדלת גופנים לקריאה נוחה יותר</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn btn-ghost btn-sm" id="a11yFontInc">א+</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="a11yFontDec">א-</button>
+      </div>
+    </div>
+
+    <div class="a11y-opt-row">
+      <div>
+        <div class="a11y-opt-title">ניגודיות גבוהה</div>
+        <div class="a11y-opt-sub">רקע כהה וטקסט בהיר בעל ניגודיות מוגברת</div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="a11yContrastBtn" aria-pressed="false">הפעל</button>
+    </div>
+
+    <div class="a11y-opt-row">
+      <div>
+        <div class="a11y-opt-title">הדגשת קישורים</div>
+        <div class="a11y-opt-sub">קו תחתון ברור לקישורים ולחצני פעולה</div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="a11yLinksBtn" aria-pressed="false">הפעל</button>
+    </div>
+
+    <div class="a11y-opt-row">
+      <div>
+        <div class="a11y-opt-title">עצירת אנימציות ומעברים</div>
+        <div class="a11y-opt-sub">ביטול מעברים ותנועות בדף</div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="a11yMotionBtn" aria-pressed="false">הפעל</button>
+    </div>
+
+    <div style="margin-top:10px">
+      <button type="button" class="btn btn-ghost btn-sm" id="a11yResetBtn" style="width:100%">איפוס כל התאמות הנגישות</button>
+    </div>
+
+    <div class="a11y-statement">
+      <strong>הצהרת נגישות — HAMOSAD</strong><br>
+      ב<strong>HAMOSAD</strong> (אבן גבירול 67, תל אביב) פועלים להנגשת האתר ועמוד ההטבות לבעלי מוגבלויות, מתוך שאיפה לאפשר חוויית שימוש שוויונית, נוחה ונגישה לכלל הלקוחות. האתר תומך בניווט מקלדת, תוויות טפסים ברורות, ניגודיות קריאה והתאמות תצוגה מיידיות.<br>
+      נתקלת ברכיב שאינו נגיש או זקוק לסיוע בהגעה / מימוש בדלפק? נשמח לסייע בטלפון או בפנייה ישירה למסעדה באבן גבירול 67, תל אביב.<br>
+      <span style="color:var(--muted);font-size:.76rem">עדכון אחרון: דצמבר 2026</span>
+    </div>
+
+    <button type="button" class="btn btn-dark" id="a11yDoneBtn" style="width:100%;margin-top:12px">סגירה</button>
+  </div>
+</div>
+
 <!-- PIN Modal -->
-<div class="overlay" id="pinOverlay" hidden>
+<div class="overlay" id="pinOverlay" role="dialog" aria-modal="true" aria-labelledby="pinTitle" hidden>
   <div class="modal">
-    <h3>גישת מנהל 🔒</h3>
+    <h3 id="pinTitle">גישת מנהל 🔒</h3>
     <p style="font-size:.88rem;color:var(--muted);margin:0 0 12px">הזן קוד מנהל לפתיחת אפשרויות פיצוי, ניהול ונתונים:</p>
     <input type="password" inputmode="numeric" maxlength="6" class="pin-input" id="pinInput" placeholder="••••">
-    <div class="err" id="pinErr" style="text-align:center"></div>
+    <div class="err" id="pinErr" role="alert" aria-live="polite" style="text-align:center"></div>
     <div style="display:flex;gap:8px;margin-top:12px">
       <button type="button" class="btn btn-primary" id="pinSubmitBtn" style="margin:0;flex:1">כניסה</button>
       <button type="button" class="btn btn-ghost" id="pinCancelBtn">ביטול</button>
@@ -364,9 +487,9 @@ body.gift-mode #giftApp{display:block}
 </div>
 
 <!-- Manager Compensation Modal -->
-<div class="overlay" id="compOverlay" hidden>
+<div class="overlay" id="compOverlay" role="dialog" aria-modal="true" aria-labelledby="compTitle" hidden>
   <div class="modal" style="max-width:420px">
-    <h3>קביעת פיצוי / זיכוי ללקוח</h3>
+    <h3 id="compTitle">קביעת פיצוי / זיכוי ללקוח</h3>
     <p id="compModalSub" style="font-size:.85rem;color:var(--muted);margin:0 0 10px"></p>
     <label for="mCompType">בחירת פיצוי מהיר</label>
     <select id="mCompType">
@@ -387,7 +510,7 @@ body.gift-mode #giftApp{display:block}
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 document.addEventListener("DOMContentLoaded", function(){
@@ -404,6 +527,7 @@ var LS_KEY = "hamosad_complaints_v2";
 var LS_VOUCHERS = "hamosad_vouchers_v1";
 var LS_CFG = "hamosad_postcard_cfg_v1";
 var LS_STAFF = "hamosad_staff_name";
+var LS_A11Y = "hamosad_a11y_v1";
 var SS_MGR = "hamosad_mgr_unlocked";
 var POLL_MS = 15000;
 
@@ -419,10 +543,12 @@ if (isGiftMode) document.body.classList.add("gift-mode");
 var items = loadLocal(LS_KEY, []);
 var vouchers = loadLocal(LS_VOUCHERS, []);
 var postcardCfg = loadLocalObj(LS_CFG, { perkText: "צ'יפס / שתייה מתנה בהזמנת המבורגר", validDays: 14 });
+var a11yCfg = loadLocalObj(LS_A11Y, { fontStep: 0, highContrast: false, underlineLinks: false, reduceMotion: false });
 var staffFilter = "all";
 var mgrFilter = "all";
 var vMgrFilter = "all";
 var editingCompId = null;
+var lastA11yTrigger = null;
 
 var STATUS = {
   new: { label: "ממתין להחלטת מנהל", cls: "b-new" },
@@ -478,6 +604,100 @@ function saveLocal(){
     localStorage.setItem(LS_CFG, JSON.stringify(postcardCfg));
   }catch(e){}
 }
+function saveA11y(){
+  try{ localStorage.setItem(LS_A11Y, JSON.stringify(a11yCfg)); }catch(e){}
+}
+
+/* ===== Accessibility Controls ===== */
+function applyA11y(){
+  var root = document.documentElement;
+  var step = Math.max(0, Math.min(2, parseInt(a11yCfg.fontStep, 10) || 0));
+  a11yCfg.fontStep = step;
+  root.classList.toggle("a11y-large-text", step === 1);
+  root.classList.toggle("a11y-xlarge-text", step === 2);
+  root.classList.toggle("a11y-high-contrast", !!a11yCfg.highContrast);
+  root.classList.toggle("a11y-underline-links", !!a11yCfg.underlineLinks);
+  root.classList.toggle("a11y-reduce-motion", !!a11yCfg.reduceMotion);
+
+  var cBtn = $("a11yContrastBtn");
+  if(cBtn){
+    cBtn.setAttribute("aria-pressed", a11yCfg.highContrast ? "true" : "false");
+    cBtn.textContent = a11yCfg.highContrast ? "פעיל ✓" : "הפעל";
+    cBtn.className = "btn btn-sm " + (a11yCfg.highContrast ? "btn-ok" : "btn-ghost");
+  }
+  var lBtn = $("a11yLinksBtn");
+  if(lBtn){
+    lBtn.setAttribute("aria-pressed", a11yCfg.underlineLinks ? "true" : "false");
+    lBtn.textContent = a11yCfg.underlineLinks ? "פעיל ✓" : "הפעל";
+    lBtn.className = "btn btn-sm " + (a11yCfg.underlineLinks ? "btn-ok" : "btn-ghost");
+  }
+  var mBtn = $("a11yMotionBtn");
+  if(mBtn){
+    mBtn.setAttribute("aria-pressed", a11yCfg.reduceMotion ? "true" : "false");
+    mBtn.textContent = a11yCfg.reduceMotion ? "פעיל ✓" : "הפעל";
+    mBtn.className = "btn btn-sm " + (a11yCfg.reduceMotion ? "btn-ok" : "btn-ghost");
+  }
+  saveA11y();
+}
+
+function openA11yModal(triggerEl){
+  lastA11yTrigger = triggerEl || document.activeElement;
+  $("a11yOverlay").hidden = false;
+  setTimeout(function(){
+    var closeBtn = $("a11yCloseTopBtn");
+    if(closeBtn) closeBtn.focus();
+  }, 40);
+}
+
+function closeA11yModal(){
+  var ov = $("a11yOverlay");
+  if(!ov || ov.hidden) return;
+  ov.hidden = true;
+  if(lastA11yTrigger && typeof lastA11yTrigger.focus === "function"){
+    lastA11yTrigger.focus();
+  }
+  lastA11yTrigger = null;
+}
+
+if($("a11yBtn")) $("a11yBtn").addEventListener("click", function(){ openA11yModal($("a11yBtn")); });
+if($("a11yCloseTopBtn")) $("a11yCloseTopBtn").addEventListener("click", closeA11yModal);
+if($("a11yDoneBtn")) $("a11yDoneBtn").addEventListener("click", closeA11yModal);
+if($("a11yOverlay")) $("a11yOverlay").addEventListener("click", function(e){
+  if(e.target === $("a11yOverlay")) closeA11yModal();
+});
+if($("a11yFontInc")) $("a11yFontInc").addEventListener("click", function(){
+  a11yCfg.fontStep = Math.min(2, (parseInt(a11yCfg.fontStep,10)||0) + 1);
+  applyA11y();
+});
+if($("a11yFontDec")) $("a11yFontDec").addEventListener("click", function(){
+  a11yCfg.fontStep = Math.max(0, (parseInt(a11yCfg.fontStep,10)||0) - 1);
+  applyA11y();
+});
+if($("a11yContrastBtn")) $("a11yContrastBtn").addEventListener("click", function(){
+  a11yCfg.highContrast = !a11yCfg.highContrast;
+  applyA11y();
+});
+if($("a11yLinksBtn")) $("a11yLinksBtn").addEventListener("click", function(){
+  a11yCfg.underlineLinks = !a11yCfg.underlineLinks;
+  applyA11y();
+});
+if($("a11yMotionBtn")) $("a11yMotionBtn").addEventListener("click", function(){
+  a11yCfg.reduceMotion = !a11yCfg.reduceMotion;
+  applyA11y();
+});
+if($("a11yResetBtn")) $("a11yResetBtn").addEventListener("click", function(){
+  a11yCfg = { fontStep: 0, highContrast: false, underlineLinks: false, reduceMotion: false };
+  applyA11y();
+  toast("התאמות הנגישות אופסו");
+});
+
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape"){
+    if($("a11yOverlay") && !$("a11yOverlay").hidden) closeA11yModal();
+    else if($("pinOverlay") && !$("pinOverlay").hidden) $("pinOverlay").hidden = true;
+    else if($("compOverlay") && !$("compOverlay").hidden){ $("compOverlay").hidden = true; editingCompId = null; }
+  }
+});
 
 /* ===== Complaints Logic ===== */
 function hasComp(c){ return !!(c.compDetails || c.compType); }
@@ -554,6 +774,14 @@ function getVoucherState(v){
   return "active";
 }
 
+function findOpenGiftVoucher(phoneDigits){
+  return vouchers.find(function(v){
+    return normPhone(v.phone) === phoneDigits &&
+      (v.sourceType || "הטבת גלויה") === "הטבת גלויה" &&
+      getVoucherState(v) === "active";
+  }) || null;
+}
+
 /* ===== Cloud Sync ===== */
 function syncFromCloud(silent){
   if(!silent) setSync("busy","מסנכרן...");
@@ -604,21 +832,25 @@ if($("giftForm")){
 
     var btn = $("gSubmitBtn");
     btn.disabled = true;
-    btn.textContent = "בודק זכאות...";
+    btn.textContent = "בודק שובר פעיל...";
 
     fetch(apiUrl(V_BASE + "?pageSize=300")).then(function(r){ return r.ok ? r.json() : null; })
     .then(function(data){
       if(data && Array.isArray(data.documents)){
         vouchers = data.documents.map(vFromFs);
+        saveLocal();
       }
-      var exists = vouchers.some(function(v){ return normPhone(v.phone) === rawPhone && (v.sourceType || "הטבת גלויה") === "הטבת גלויה"; });
-      if(exists){
+
+      /* אם קיים שובר פתוח שטרם מומש — מציגים אותו שוב במקום להנפיק כפול */
+      var openVoucher = findOpenGiftVoucher(rawPhone);
+      if(openVoucher){
         btn.disabled = false;
         btn.textContent = "קבלת שובר הטבה ←";
-        errEl.textContent = "מספר זה כבר ניצל הטבת גלויה בעבר";
+        showGiftTicket(openVoucher, true);
         return;
       }
 
+      /* אם השובר הקודם סומן כ"מומש" (או פג תוקף) — מופק שובר חדש ללא חסימת סריקה */
       var activeCodes = {};
       vouchers.forEach(function(v){ if(getVoucherState(v)==="active") activeCodes[v.code]=true; });
       var code = "";
@@ -648,7 +880,9 @@ if($("giftForm")){
       vouchers.unshift(newV);
       saveLocal();
       return persistVoucher(newV).then(function(){
-        showGiftTicket(newV);
+        btn.disabled = false;
+        btn.textContent = "קבלת שובר הטבה ←";
+        showGiftTicket(newV, false);
       });
     }).catch(function(){
       btn.disabled = false;
@@ -658,8 +892,8 @@ if($("giftForm")){
   });
 }
 
-function showGiftTicket(v){
-  $("tPerk").textContent = v.rewardText;
+function showGiftTicket(v, isExistingOpen){
+  $("tPerk").textContent = v.rewardText + (isExistingOpen ? " (השובר הפעיל הקיים שלך)" : "");
   $("tCode").textContent = v.code;
   $("tName").textContent = v.customerName;
   $("tPhone").textContent = v.phone;
@@ -940,7 +1174,7 @@ function renderMgrList(){
       (compText ? '<div style="font-weight:800;color:#92400e;font-size:.9rem;margin-bottom:6px">פיצוי מאושר: ' + esc(compText) + '</div>' : '') +
       '<div class="item-actions">' +
         '<button type="button" class="btn btn-dark btn-sm" onclick="window._openComp(\'' + esc(c.id) + '\')">' + (compText ? "עדכן פיצוי" : "קבע פיצוי") + '</button>' +
-        '<a href="https://wa.me/' + waPhone + '?text=' + waMsg + '" target="_blank" class="btn btn-wa btn-sm">📲 וואטסאפ ללקוח</a>' +
+        '<a href="https://wa.me/' + waPhone + '?text=' + waMsg + '" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm">📲 וואטסאפ ללקוח</a>' +
         (st !== "redeemed" ? '<button type="button" class="btn btn-ok btn-sm" onclick="window._redeemComp(\'' + esc(c.id) + '\')">סמן מומש</button>' : '') +
         '<button type="button" class="btn btn-danger btn-sm" onclick="window._delComp(\'' + esc(c.id) + '\')">מחק</button>' +
       '</div>' +
@@ -1046,7 +1280,7 @@ window._redeemVoucher = function(id){
   persistVoucher(v);
   renderAll();
   runVoucherCheck();
-  toast("ההטבה סומנה כמומשת וננעלה במערכת");
+  toast("ההטבה סומנה כמומשת — ניתן להפיק הטבה חדשה בסריקה הבאה");
 };
 
 function renderRecentVouchers(){
@@ -1143,7 +1377,7 @@ function renderVMgrList(){
       '</div>' +
       '<div style="font-size:.88rem;color:var(--muted);margin-top:4px"><span class="badge b-source" style="margin-left:6px">' + esc(srcLabel) + '</span> ' + esc(v.rewardText) + '</div>' +
       '<div class="item-actions">' +
-        '<a href="https://wa.me/' + waPhone + '?text=' + waMsg + '" target="_blank" class="btn btn-wa btn-sm">📲 וואטסאפ אישי</a>' +
+        '<a href="https://wa.me/' + waPhone + '?text=' + waMsg + '" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm">📲 וואטסאפ אישי</a>' +
         (st === "redeemed" ? '<button type="button" class="btn btn-ghost btn-sm" onclick="window._resetVoucher(\'' + esc(v.id) + '\')">אפס לפעיל</button>' : '') +
         '<button type="button" class="btn btn-ghost btn-sm" onclick="window._extendVoucher(\'' + esc(v.id) + '\')">הארך ב-7 ימים</button>' +
         '<button type="button" class="btn btn-danger btn-sm" onclick="window._delVoucher(\'' + esc(v.id) + '\')">מחק</button>' +
@@ -1206,12 +1440,16 @@ window.addEventListener("storage", function(e){
     items = loadLocal(LS_KEY, []);
     vouchers = loadLocal(LS_VOUCHERS, []);
     renderAll();
+  } else if(e.key === LS_A11Y){
+    a11yCfg = loadLocalObj(LS_A11Y, { fontStep: 0, highContrast: false, underlineLinks: false, reduceMotion: false });
+    applyA11y();
   }
 });
 document.addEventListener("visibilitychange", function(){ if(!document.hidden) syncFromCloud(true); });
 setInterval(function(){ if(!document.hidden) syncFromCloud(true); }, POLL_MS);
 window.addEventListener("online", function(){ syncFromCloud(false); });
 
+applyA11y();
 renderAll();
 updateGiftBanner();
 syncFromCloud(false);
