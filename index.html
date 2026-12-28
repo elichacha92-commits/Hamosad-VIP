@@ -1463,57 +1463,53 @@ renderAll();
 updateGiftBanner();
 syncFromCloud(false);
 });
-  async function exportToCSV() {
-  try {
-    // משנה את השם 'customers' לשם ה-collection שלך ב-Firestore אם הוא שונה (למשל 'vouchers')
-    const snapshot = await db.collection('customers').get();
-
-    if (snapshot.empty) {
-      alert('לא נמצאו נתונים לייצוא');
-      return;
-    }
-
-    // כותרות העמודות באקסל
-    const headers = ['שם מלא', 'טלפון', 'תאריך הצטרפות', 'סטטוס מימוש', 'אישור דיוור'];
-    const rows = [headers];
-
-    snapshot.forEach(doc => {
-      const data = doc.data();
-      // חילוץ גמיש שמתאים לרוב שמות השדות המקובלים
-      const name = (data.name || data.fullName || '').toString().replace(/"/g, '""');
-      const phone = (data.phone || data.tel || '').toString();
-      const date = data.createdAt
-        ? (data.createdAt.toDate ? data.createdAt.toDate().toLocaleDateString('he-IL') : data.createdAt)
-        : '';
-      const redeemed = data.redeemed || data.used ? 'מומש' : 'פעיל';
-      const consent = data.marketingConsent || data.consent ? 'כן' : 'לא';
-
-      rows.push([
-        `"${name}"`,
-        `"${phone}"`, // מרכאות מונעות מאקסל למחוק את ה-0 בתחילת הטלפון
-        `"${date}"`,
-        `"${redeemed}"`,
-        `"${consent}"`
-      ]);
-    });
-
-    // יצירת תוכן CSV עם BOM (\uFEFF) לתמיכה מלאה בעברית באקסל
-    const csvContent = '\uFEFF' + rows.map(e => e.join(',')).join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `hamosad_customers_${new Date().toISOString().slice(0,10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-  } catch (err) {
-    console.error('שגיאה בייצוא:', err);
-    alert('אירעה שגיאה בייצוא הנתונים. בדוק את שם ה-Collection ב-Firebase.');
+  function exportToCSV() {
+  const list = document.getElementById('vMgrList');
+  if (!list) {
+    alert('לא נמצאה רשימה על המסך');
+    return;
   }
+
+  // אוסף את כל כרטיסי הלקוחות שמוצגים כרגע בתוך הרשימה
+  const items = list.children;
+  if (!items || items.length === 0) {
+    alert('הרשימה ריקה כרגע');
+    return;
+  }
+
+  const rows = [['שם מלא', 'טלפון', 'פרטים מלאים']];
+
+  for (let i = 0; i < items.length; i++) {
+    const text = (items[i].innerText || '').replace(/\s+/g, ' ').trim();
+    if (!text) continue;
+
+    // חילוץ אוטומטי של מספר הטלפון (10 ספרות שמתחילות ב-05)
+    const phoneMatch = text.match(/05\d{8}/);
+    const phone = phoneMatch ? phoneMatch[0] : '';
+
+    // חילוץ השם (מה שמופיע לפני הנקודה הראשונה •)
+    const parts = text.split('•');
+    const name = parts[0] ? parts[0].replace(/פעיל|מומש|פג תוקף/g, '').trim() : '';
+
+    rows.push([
+      `"${name.replace(/"/g, '""')}"`,
+      `"${phone}"`,
+      `"${text.replace(/"/g, '""')}"`
+    ]);
+  }
+
+  // יצירה והורדה של קובץ CSV תקין בעברית
+  const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', `hamosad_customers_${new Date().toISOString().slice(0,10)}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 </script>
 </body>
