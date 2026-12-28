@@ -1503,14 +1503,21 @@ syncFromCloud(false);
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
 
-  const link = document.createElement('a');
-  link.setAttribute('href', url);
-  link.setAttribute('download', `hamosad_customers_${new Date().toISOString().slice(0,10)}.csv`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  alert(`הקובץ מוכן! נמצאו ${rows.length - 1} לקוחות.`);
+   // ניסיון פתיחת תפריט השיתוף המובנה של האייפון
+  const file = new File([csvContent], `hamosad_customers_${new Date().toISOString().slice(0,10)}.csv`, { type: 'text/csv' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: 'לקוחות המוסד' }).catch(() => {});
+  } else {
+    // גיבוי למחשב או דפדפן רגיל: הורדה ישירה
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `hamosad_customers_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    alert(`הקובץ מוכן! נמצאו ${rows.length - 1} לקוחות.`);
+  }
 }
 </script>
 </body>
