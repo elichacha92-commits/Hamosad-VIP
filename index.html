@@ -1509,7 +1509,8 @@ syncFromCloud(false);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  alert(`הקובץ מוכן! נמצאו ${rows.length - 1} לקוחות.`);
 }
 </script>
 </body>
